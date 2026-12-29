@@ -80,9 +80,7 @@ NeuroCallAi: بررسی مراحل پردازش صوت، تحلیل لاگ‌ه�
 
 
 می‌توانید 
-[سایت](https://www.my-home.ir/blogs/powershell-for-go-developers-windows)
-
- را مشاهده کنید، مثال‌ها را در محیط ویندوز خود اجرا کنید.
+[سایت](https://www.my-home.ir/blogs/powershell-for-go-developers-windows) را مشاهده کنید، مثال‌ها را در محیط ویندوز خود اجرا کنید.
 
 <p align="center">
   <img src="./b.jpg" alt="Minigo - Distributed Object Storage" width="600">

@@ -450,40 +450,50 @@ PowerShell ابزارهایی دارد که این کار را بدون نیاز
 مهم‌ترین دستور این فصل Select-String است.
 
 برای جست‌وجوی یک عبارت در فایل:
-Select-String -Path ".\main.go" -Pattern "func main"
 
+```powershell
+Select-String -Path ".\main.go" -Pattern "func main"
+```
 
 برای جست‌وجو در تمام فایل‌های Go پوشه جاری:
+
+```powershell
 Get-ChildItem -File -Filter "*.go" |
     Select-String -Pattern "func "
-
+```
 
 برای جست‌وجو در تمام زیرپوشه‌ها:
+
+```powershell
 Get-ChildItem -Recurse -File -Filter "*.go" |
     Select-String -Pattern "func "
-
+```
 
 این روش در پروژه‌های Go بسیار کاربردی است؛ مثلاً می‌توانیم تمام توابع یک پروژه را پیدا کنیم.
 ۳.۲. جست‌وجوی چند عبارت به‌صورت هم‌زمان
 فرض کنیم می‌خواهیم تمام محل‌هایی را پیدا کنیم که در آن‌ها از توابع مربوط به مدیریت اتصال یا پردازش صوت استفاده شده است.
+
+```powershell
 Get-ChildItem .\core -Recurse -File -Filter "*.go" |
     Select-String -Pattern "StartReceiveLoop|StopGraceful|Push"
-
+```
 
 علامت | در عبارت جست‌وجو به معنی OR است؛ یعنی وجود هرکدام از عبارت‌ها کافی است.
 
 مثال دیگر برای پیدا کردن رویدادهای مرتبط با پردازش صوت:
+```powershell
 Get-ChildItem -Recurse -File -Filter "*.go" |
     Select-String -Pattern "EventAudioSegment|EventTranscript|EventLLMResponse"
-
+```
 
 این تکنیک به‌خصوص زمانی مفید است که نام دقیق یک تابع را می‌دانیم، اما نمی‌دانیم در کدام فایل قرار دارد.
 ۳.۳. نمایش مسیر و شماره خط
 یکی از مزیت‌های Select-String این است که علاوه بر متن پیدا شده، مسیر فایل و شماره خط را نیز نمایش می‌دهد.
+```powershell
 Get-ChildItem . -Recurse -File -Filter "*.go" |
     Select-String -Pattern "func NewSTTModel" |
     Select-Object Path, LineNumber, Line
-
+```
 
 خروجی شامل سه اطلاعات مهم است:
 - Path: مسیر فایل
@@ -494,90 +504,101 @@ Get-ChildItem . -Recurse -File -Filter "*.go" |
 گاهی فقط می‌خواهیم فایل‌های یک نوع مشخص را بررسی کنیم.
 
 برای مثال، جست‌وجو در فایل‌های Go و Markdown:
+```powershell
 Get-ChildItem -Recurse -File |
     Where-Object {
         $_.Extension -in ".go", ".md"
     } |
     Select-String -Pattern "StorageUpload"
-
+```
 
 برای جست‌وجو در فایل‌های تنظیمات:
+```powershell
 Get-ChildItem -Recurse -File |
     Where-Object {
         $_.Extension -in ".json", ".yaml", ".yml", ".toml"
     } |
     Select-String -Pattern "database"
-
+```
 
 می‌توانیم پوشه‌های غیرضروری را هم از جست‌وجو خارج کنیم:
+```powershell
 Get-ChildItem -Recurse -File -Filter "*.go" |
     Where-Object {
         $_.FullName -notmatch '[\\/](vendor|\.git|node_modules)[\\/]'
     } |
     Select-String -Pattern "TODO|FIXME"
-
+```
 
 این دستور تمام موارد TODO و FIXME را در فایل‌های Go پیدا می‌کند، بدون اینکه وارد پوشه‌های وابستگی شود.
 ۳.۵. جست‌وجوی حساس به حروف بزرگ و کوچک
 به‌صورت پیش‌فرض، جست‌وجوی Select-String در PowerShell معمولاً نسبت به بزرگی و کوچکی حروف حساس نیست.
 
 مثلاً:
+```powershell
 "Storage" | Select-String -Pattern "storage"
-
+```
 
 برای حساس کردن جست‌وجو از -CaseSensitive استفاده می‌کنیم:
+```powershell
 Select-String `
     -Path ".\config.go" `
     -Pattern "Storage" `
     -CaseSensitive
-
+```
 
 این ویژگی در زبان‌هایی مانند Go اهمیت دارد؛ زیرا نام شناسه‌ها و اعضای ساختارها به حروف بزرگ و کوچک حساس است.
 ۳.۶. استفاده از Regular Expression
 پارامتر -Pattern از Regular Expression پشتیبانی می‌کند.
 
 مثلاً برای پیدا کردن تعریف توابع Go:
+```powershell
 Get-ChildItem -Recurse -File -Filter "*.go" |
     Select-String -Pattern '^\s*func\s+'
-
+```
 
 برای پیدا کردن تعریف متدها:
+```powershell
 Get-ChildItem -Recurse -File -Filter "*.go" |
     Select-String -Pattern '^\s*func\s+\([^)]*\)'
-
+```
 
 برای پیدا کردن توابعی که نام آن‌ها با Test شروع می‌شود:
+```powershell
 Get-ChildItem -Recurse -File -Filter "*_test.go" |
     Select-String -Pattern '^\s*func\s+Test'
-
+```
 
 برای پیدا کردن موارد احتمالی TODO و FIXME:
+```powershell
 Get-ChildItem -Recurse -File -Filter "*.go" |
     Select-String -Pattern '\b(TODO|FIXME|BUG)\b'
-
+```
 
 چند نماد پرکاربرد Regex:
-الگو	مفهوم
-^	ابتدای خط
-$	انتهای خط
-.	یک کاراکتر
-\d	رقم
-\w	کاراکتر کلمه
-\s	فاصله یا whitespace
-*	صفر یا چند بار
-+	یک یا چند بار
-?	اختیاری
-\|	OR
+|الگو	 | مفهوم|
+|---|---|
+|`^`|	ابتدای خط|
+|`$`|	انتهای خط|
+|`.`|	یک کاراکتر|
+|`\d`|	رقم|
+|`\w` |	کاراکتر کلمه|
+| `\s`	|فاصله یا whitespace|
+| `*` |	صفر یا چند بار |
+| `+` |	یک یا چند بار|
+| `?` |	اختیاری|
+| `\` |	OR|
 نکته: Regex در این مثال‌ها برای جست‌وجوی متن است، نه تجزیه کامل ساختار زبان Go. برای تحلیل دقیق ساختار کد باید از ابزارهای مخصوص زبان یا AST استفاده کرد.
 ۳.۷. نمایش خطوط قبل و بعد از نتیجه
 گاهی فقط پیدا کردن یک خط کافی نیست. باید بدانیم کدهای اطراف آن چه هستند.
 
 پارامتر -Context این امکان را فراهم می‌کند.
+```powershell
 Select-String `
     -Path ".\core\SIPCall.go" `
     -Pattern "StartReceiveLoop" `
     -Context 3,8
-
+```
 
 در این مثال:
 - عدد ۳ یعنی سه خط قبل از نتیجه.
@@ -585,22 +606,25 @@ Select-String `
 این قابلیت برای بررسی کدهای مربوط به یک تابع بسیار مفید است.
 
 مثلاً برای پیدا کردن محل ثبت یک رویداد در پروژه NeuroCallAi:
+```powershell
 Select-String `
     -Path ".\core\*.go" `
     -Pattern "EventTranscript" `
     -Context 5,10
-
+```
 
 ۳.۸. استخراج یک محدوده مشخص از فایل
 اگر شماره خطوط موردنظر را بدانیم، می‌توانیم همان محدوده را بخوانیم.
+```powershell
 Get-Content ".\core\SIPCall.go" |
     Select-Object -Skip 110 -First 125
-
+```
 
 در این دستور:
 - -Skip 110 تعداد ۱۱۰ خط ابتدایی را رد می‌کند.
 - -First 125 تعداد ۱۲۵ خط بعدی را نمایش می‌دهد.
 برای استخراج محدوده‌های متعدد از یک فایل:
+```powershell
 $path = ".\core\SIPCall.go"
 $lines = Get-Content $path -Encoding UTF8
 
@@ -615,6 +639,7 @@ foreach ($range in @(
     }
 }
 
+```
 
 این روش شماره خط واقعی را نیز کنار هر خط نمایش می‌دهد.
 
@@ -623,44 +648,52 @@ foreach ($range in @(
 حالا چند دستور کاربردی را برای پروژه‌های Go بررسی کنیم.
 
 پیدا کردن تمام ساختارها:
+```powershell
 Get-ChildItem -Recurse -File -Filter "*.go" |
     Select-String -Pattern '^\s*type\s+\w+\s+struct'
-
+```
 
 پیدا کردن Interfaceها:
+```powershell
 Get-ChildItem -Recurse -File -Filter "*.go" |
     Select-String -Pattern '^\s*type\s+\w+\s+interface'
-
+```
 
 پیدا کردن تعریف توابع:
+```powershell
 Get-ChildItem -Recurse -File -Filter "*.go" |
     Select-String -Pattern '^\s*func\s+'
-
+```
 
 پیدا کردن توابع مربوط به تست:
+```powershell
 Get-ChildItem -Recurse -File -Filter "*_test.go" |
     Select-String -Pattern '^\s*func\s+Test'
-
+```
 
 پیدا کردن استفاده از یک تابع مشخص:
+```powershell
 Get-ChildItem -Recurse -File -Filter "*.go" |
     Select-String -Pattern 'StorageUpload\('
+```
 
-
-در اینجا \( باعث می‌شود پرانتز باز به‌عنوان یک کاراکتر واقعی جست‌وجو شود.
+در اینجا `\(` باعث می‌شود پرانتز باز به‌عنوان یک کاراکتر واقعی جست‌وجو شود.
 ۳.۱۰. تحلیل فایل‌های JSON
 PowerShell علاوه بر جست‌وجوی متن، امکان خواندن و پردازش داده‌های JSON را نیز دارد.
 
 برای مثال، فرض کنیم یک فایل تنظیمات مدل هوش مصنوعی داریم:
+```powershell
 $model = Get-Content ".\models\stt_fa_small.json" -Raw -Encoding UTF8 |
     ConvertFrom-Json
-
+```
 
 برای مشاهده نام ویژگی‌های فایل:
+```powershell
 $model.PSObject.Properties.Name
-
+```
 
 برای نمایش مشخصات اصلی مدل:
+```powershell
 [PSCustomObject]@{
     Version         = $model.Version
     InputSize       = $model.InputSize
@@ -669,9 +702,10 @@ $model.PSObject.Properties.Name
     VocabularyCount = $model.VocabularyTokens.Count
     BlankID         = $model.VocabularyBlankID
 }
-
+```
 
 برای مشاهده نوع داده هر ویژگی:
+```powershell
 $model.PSObject.Properties |
     Select-Object Name, @{
         Name = "Type"
@@ -683,11 +717,12 @@ $model.PSObject.Properties |
             }
         }
     }
-
+```
 
 این روش هنگام بررسی ساختار مدل‌های STT، فایل‌های تنظیمات و داده‌های ذخیره‌شده بسیار مفید است.
 ۳.۱۱. مقایسه دو فایل JSON
 گاهی می‌خواهیم بررسی کنیم دو نسخه از یک مدل یا تنظیمات چه تفاوتی دارند.
+```powershell
 $old = Get-Content ".\models\stt_old.json" -Raw -Encoding UTF8 |
     ConvertFrom-Json
 
@@ -697,18 +732,20 @@ $new = Get-Content ".\models\stt_new.json" -Raw -Encoding UTF8 |
 Compare-Object `
     -ReferenceObject $old.PSObject.Properties.Name `
     -DifferenceObject $new.PSObject.Properties.Name
-
+```
 
 این دستور تفاوت نام ویژگی‌های دو فایل را نشان می‌دهد.
 
 برای مقایسه مقادیر یک ویژگی آرایه‌ای:
+```powershell
 Compare-Object `
     -ReferenceObject $old.VocabularyTokens `
     -DifferenceObject $new.VocabularyTokens `
     -SyncWindow 0
-
+```
 
 توجه کنید که مقایسه بالا برای تشخیص تفاوت عناصر مفید است، اما برای بررسی دقیق برابری ترتیب و تعداد تمام عناصر، بهتر است مقایسه اندیس‌به‌اندیس انجام شود:
+```powershell
 $oldTokens = @($old.VocabularyTokens)
 $newTokens = @($new.VocabularyTokens)
 
@@ -733,6 +770,7 @@ if ($diff) {
     "MATCH: Both vocabularies are identical."
 }
 
+```
 
 این نمونه برای بررسی ترتیب توکن‌های یک Vocabulary بسیار کاربردی است؛ زیرا در مدل‌های مبتنی بر CTC، شناسه هر توکن می‌تواند در خروجی مدل اهمیت اساسی داشته باشد.
 ۳.۱۲. جست‌وجو و تحلیل فایل‌های لاگ
@@ -741,72 +779,82 @@ if ($diff) {
 فرض کنیم برنامه Go را اجرا کرده‌ایم و خروجی آن در فایل neurocall.log ذخیره شده است.
 
 برای پیدا کردن خطاها:
+```powershell
 Select-String `
     -Path ".\neurocall.log" `
     -Pattern "ERROR|FATAL|panic|timeout"
-
+```
 
 برای پیدا کردن آخرین ۲۰ خط دارای خطا:
+```powershell
 Select-String `
     -Path ".\neurocall.log" `
     -Pattern "ERROR|FATAL|panic|timeout" |
     Select-Object -Last 20
-
+```
 
 برای بررسی رویدادهای مرتبط با تماس تلفنی:
+```powershell
 Select-String `
     -Path ".\neurocall.log" `
     -Pattern "INVITE|ACK|BYE|RTP|SIP"
-
+```
 
 برای بررسی ارتباط میان رویدادها، از Context استفاده می‌کنیم:
+```powershell
 Select-String `
     -Path ".\neurocall.log" `
     -Pattern "\[BARGE-IN\]" `
     -Context 3,5
-
+```
 
 در این مثال، علاوه بر پیدا کردن رویداد Barge-in، چند خط قبل و بعد آن نیز نمایش داده می‌شود.
 ۳.۱۳. ذخیره نتایج جست‌وجو
 برای ذخیره نتایج در فایل:
+```powershell
 Select-String `
     -Path ".\neurocall.log" `
     -Pattern "ERROR|FATAL|panic" |
     Set-Content ".\logs\errors.txt" -Encoding UTF8
-
+```
 
 برای افزودن نتایج به انتهای فایل موجود:
+```powershell
 Select-String `
     -Path ".\neurocall.log" `
     -Pattern "timeout" |
     Add-Content ".\logs\timeouts.txt" -Encoding UTF8
-
+```
 
 برای ذخیره خروجی ساخت‌یافته در CSV:
+```powershell
 Get-ChildItem -Recurse -File -Filter "*.go" |
     Select-String -Pattern "TODO|FIXME" |
     Select-Object Path, LineNumber, Line |
     Export-Csv ".\logs\todo-report.csv" -NoTypeInformation -Encoding UTF8
-
+```
 
 اکنون می‌توانیم گزارش موارد TODO و FIXME را در Excel یا ابزارهای دیگر باز کنیم.
 ۳.۱۴. اجرای برنامه و ذخیره هم‌زمان لاگ
 گاهی لازم است خروجی برنامه را هم‌زمان در ترمینال مشاهده و در فایل ذخیره کنیم.
 
 برای برنامه Go:
+```powershell
 go run . 2>&1 |
     Tee-Object -FilePath ".\neurocall.log"
-
+```
 
 در این دستور:
 - 2>&1 جریان خطا را با خروجی عادی ترکیب می‌کند.
 - Tee-Object خروجی را هم به ترمینال می‌فرستد و هم در فایل ذخیره می‌کند.
 برای اضافه کردن خروجی به فایل قبلی:
+```powershell
 go run . 2>&1 |
     Tee-Object -FilePath ".\neurocall.log" -Append
-
+```
 
 برای ایجاد فایل لاگ جداگانه با نام زمان‌دار:
+```powershell
 $logDir = ".\logs"
 
 New-Item -ItemType Directory -Force -Path $logDir |
@@ -819,21 +867,23 @@ $logFile = Join-Path $logDir (
 go run . 2>&1 |
     Tee-Object -FilePath $logFile
 
-
+```
 پس از اجرا، می‌توانیم آخرین فایل لاگ را پیدا کنیم:
+```powershell
 $log = Get-ChildItem ".\logs\run-*.log" |
     Sort-Object LastWriteTime -Descending |
     Select-Object -First 1
 
 $log | Select-Object FullName, Length, LastWriteTime
 
-
+```
 سپس فقط رویدادهای موردنظر را از آن استخراج کنیم:
+```powershell
 Select-String `
     -Path $log.FullName `
     -Pattern "\[STT\]\[TRANSCRIPT\]|\[LLM\]\[RESPONSE\]|\[TTS\]\[INPUT\]|\[BARGE-IN\]" `
     -Context 2,2
-
+```
 
 این روش برای تحلیل مسیر کامل یک درخواست صوتی، از دریافت صدا تا تبدیل متن، پاسخ LLM و تولید خروجی صوتی، بسیار مفید است.
 جمع‌بندی فصل سوم
